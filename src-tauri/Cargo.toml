@@ -1,0 +1,18 @@
+[package]
+name = "nothing-notes"
+version = "0.1.0"
+description = "Nothing OS 5.0 inspired glass notepad for Windows"
+authors = ["Explorer5.0"]
+edition = "2021"
+
+[lib]
+name = "nothing_notes_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
