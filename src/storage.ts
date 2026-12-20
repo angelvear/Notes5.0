@@ -15,6 +15,7 @@ export function createInitialWorkspace(): WorkspaceData {
   const folderId = "folder-personal";
   return {
     theme: "dark",
+    language: "es",
     folders: [
       {
         id: folderId,
@@ -58,6 +59,7 @@ export async function loadWorkspace(): Promise<WorkspaceData> {
           folders: Array.isArray(data.folders) ? data.folders : [],
           notes: Array.isArray(data.notes) ? data.notes : [],
           theme: data.theme === "light" ? "light" : "dark",
+          language: data.language === "en" ? "en" : "es",
         };
       }
     } catch (err) {
@@ -72,6 +74,7 @@ export async function loadWorkspace(): Promise<WorkspaceData> {
           folders: Array.isArray(parsed.folders) ? parsed.folders : [],
           notes: Array.isArray(parsed.notes) ? parsed.notes : [],
           theme: parsed.theme === "light" ? "light" : "dark",
+          language: parsed.language === "en" ? "en" : "es",
         };
       }
     } catch (err) {

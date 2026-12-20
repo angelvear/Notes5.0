@@ -2,18 +2,25 @@ import { useEffect, useState } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Minus, Moon, Square, Copy, Sun, X } from "lucide-react";
 import { isTauriRuntime } from "../storage";
-import type { ThemeMode } from "../types";
+import type { Translations } from "../i18n";
+import type { Language, ThemeMode } from "../types";
 
 interface TitleBarProps {
   theme: ThemeMode;
+  language: Language;
+  t: Translations;
   onToggleTheme: () => void;
+  onToggleLanguage: () => void;
   totalNotes: number;
   totalFolders: number;
 }
 
 export function TitleBar({
   theme,
+  language,
+  t,
   onToggleTheme,
+  onToggleLanguage,
   totalNotes,
   totalFolders,
 }: TitleBarProps) {
@@ -58,20 +65,25 @@ export function TitleBar({
         </div>
         <span className="brand-title">NOTES</span>
         <span className="brand-badge">
-          OS 5.0 · {totalNotes}N / {totalFolders}C
+          {t.badgeCount(totalNotes, totalFolders)}
         </span>
       </div>
 
       <div className="titlebar-controls">
         <button
           type="button"
+          className="lang-pill-btn"
+          onClick={onToggleLanguage}
+          aria-label={t.switchLanguage}
+        >
+          {language.toUpperCase()}
+        </button>
+
+        <button
+          type="button"
           className="icon-pill-btn"
           onClick={onToggleTheme}
-          aria-label={
-            theme === "dark"
-              ? "Cambiar a cristal claro"
-              : "Cambiar a cristal oscuro"
-          }
+          aria-label={theme === "dark" ? t.switchToLight : t.switchToDark}
         >
           {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
         </button>
@@ -82,7 +94,7 @@ export function TitleBar({
               type="button"
               className="icon-pill-btn"
               onClick={handleMinimize}
-              aria-label="Minimizar ventana"
+              aria-label={t.minimize}
             >
               <Minus size={15} />
             </button>
@@ -90,7 +102,7 @@ export function TitleBar({
               type="button"
               className="icon-pill-btn"
               onClick={handleToggleMaximize}
-              aria-label="Maximizar o restaurar ventana"
+              aria-label={t.maximizeOrRestore}
             >
               {isMaximized ? <Copy size={13} /> : <Square size={13} />}
             </button>
@@ -98,7 +110,7 @@ export function TitleBar({
               type="button"
               className="icon-pill-btn close-btn"
               onClick={handleClose}
-              aria-label="Cerrar ventana"
+              aria-label={t.close}
             >
               <X size={15} />
             </button>

@@ -9,11 +9,13 @@ import {
   Pin,
   Trash2,
 } from "lucide-react";
+import type { Translations } from "../i18n";
 import type { Folder, Note } from "../types";
 
 interface NoteEditorProps {
   note: Note | null;
   folders: Folder[];
+  t: Translations;
   isSaving: boolean;
   onUpdateNote: (
     noteId: string,
@@ -35,6 +37,7 @@ function countWords(text: string): number {
 export function NoteEditor({
   note,
   folders,
+  t,
   isSaving,
   onUpdateNote,
   onMoveNoteToFolder,
@@ -96,18 +99,15 @@ export function NoteEditor({
           <div className="empty-icon-ring">
             <FileText size={24} />
           </div>
-          <h3>Selecciona o crea una nota</h3>
-          <p>
-            Tus notas se guardan automáticamente en disco. Organízalas en
-            carpetas o mantenlas sueltas en «Sin carpeta».
-          </p>
+          <h3>{t.selectOrCreateTitle}</h3>
+          <p>{t.selectOrCreateDesc}</p>
           <button
             type="button"
             className="btn-primary-pill"
             style={{ flex: "none", padding: "0 20px" }}
             onClick={() => onCreateNote(null)}
           >
-            Nueva nota
+            {t.newNote}
           </button>
         </div>
       </main>
@@ -120,7 +120,7 @@ export function NoteEditor({
 
   const words = countWords(note.content);
   const chars = note.content.length;
-  const formattedUpdated = new Intl.DateTimeFormat("es-ES", {
+  const formattedUpdated = new Intl.DateTimeFormat(t.locale, {
     day: "2-digit",
     month: "short",
     hour: "2-digit",
@@ -136,7 +136,6 @@ export function NoteEditor({
             type="button"
             className="folder-pill-trigger"
             onClick={handleToggleFolderMenu}
-            title="Cambiar carpeta de esta nota"
           >
             {currentFolder ? (
               <>
@@ -151,7 +150,7 @@ export function NoteEditor({
             ) : (
               <>
                 <FileText size={14} />
-                <span>Sin carpeta</span>
+                <span>{t.noFolder}</span>
               </>
             )}
             <ChevronDown size={14} style={{ opacity: 0.65 }} />
@@ -164,7 +163,7 @@ export function NoteEditor({
                 className="popover-menu"
                 style={{ top: menuPos.top, left: menuPos.left, width: 236 }}
               >
-                <div className="popover-heading">Ubicación de la nota</div>
+                <div className="popover-heading">{t.noteLocationHeading}</div>
 
                 <button
                   type="button"
@@ -179,8 +178,8 @@ export function NoteEditor({
                   <FolderOutput size={14} />
                   <span>
                     {note.folderId === null
-                      ? "Sin carpeta (actual)"
-                      : "Sacar de la carpeta"}
+                      ? t.noFolderCurrent
+                      : t.removeFromCurrentFolder}
                   </span>
                 </button>
 
@@ -217,7 +216,7 @@ export function NoteEditor({
                   }}
                 >
                   <FolderPlus size={14} />
-                  <span>Crear nueva carpeta...</span>
+                  <span>{t.createNewFolderOption}</span>
                 </button>
               </div>,
               document.body
@@ -227,25 +226,23 @@ export function NoteEditor({
         <div className="editor-toolbar-right">
           <div className="save-status">
             <span className={`status-dot ${isSaving ? "saving" : ""}`} />
-            <span>{isSaving ? "Guardando" : "Guardado"}</span>
+            <span>{isSaving ? t.saving : t.saved}</span>
           </div>
 
           <button
             type="button"
             className={`toolbar-btn ${note.pinned ? "active" : ""}`}
             onClick={() => onTogglePin(note.id)}
-            title={note.pinned ? "Desfijar nota" : "Fijar nota"}
           >
             <Pin size={14} />
-            <span>{note.pinned ? "Fijada" : "Fijar"}</span>
+            <span>{note.pinned ? t.pinned : t.pin}</span>
           </button>
 
           <button
             type="button"
             className="toolbar-btn danger"
             onClick={() => onDeleteNote(note.id)}
-            title="Eliminar nota"
-            aria-label="Eliminar nota"
+            aria-label={t.deleteNote}
           >
             <Trash2 size={14} />
           </button>
@@ -256,13 +253,13 @@ export function NoteEditor({
         <input
           type="text"
           className="editor-title-input"
-          placeholder="Título de la nota..."
+          placeholder={t.titlePlaceholder}
           value={note.title}
           onChange={(e) => onUpdateNote(note.id, { title: e.target.value })}
         />
         <textarea
           className="editor-textarea"
-          placeholder="Empieza a escribir aquí..."
+          placeholder={t.contentPlaceholder}
           value={note.content}
           onChange={(e) => onUpdateNote(note.id, { content: e.target.value })}
         />
@@ -270,10 +267,16 @@ export function NoteEditor({
 
       <footer className="editor-footer">
         <div className="editor-metrics">
-          <span>{words} PALABRAS</span>
-          <span>{chars} CARACTERES</span>
+          <span>
+            {words} {t.wordsLabel}
+          </span>
+          <span>
+            {chars} {t.charsLabel}
+          </span>
         </div>
-        <div>ACT. {formattedUpdated.toUpperCase()}</div>
+        <div>
+          {t.updatedPrefix} {formattedUpdated.toUpperCase()}
+        </div>
       </footer>
     </main>
   );

@@ -7,12 +7,14 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
+import type { Translations } from "../i18n";
 import { FOLDER_COLORS, type Folder, type Note, type ViewFilter } from "../types";
 
 interface SidebarProps {
   folders: Folder[];
   notes: Note[];
   view: ViewFilter;
+  t: Translations;
   activeDropTarget: string | "root" | null;
   creatingFolder: boolean;
   onSetCreatingFolder: (open: boolean) => void;
@@ -27,6 +29,7 @@ export function Sidebar({
   folders,
   notes,
   view,
+  t,
   activeDropTarget,
   creatingFolder,
   onSetCreatingFolder,
@@ -86,21 +89,16 @@ export function Sidebar({
           type="button"
           className="btn-primary-pill"
           onClick={() => onCreateNote(currentCreateFolderId)}
-          title={
-            currentCreateFolderId
-              ? "Crear nota dentro de la carpeta actual (Ctrl+N)"
-              : "Crear nota fuera de carpetas (Ctrl+N)"
-          }
+          aria-label={t.newNote}
         >
           <Plus size={16} />
-          <span>Nueva nota</span>
+          <span>{t.newNote}</span>
         </button>
         <button
           type="button"
           className="btn-glass-circle"
           onClick={() => onSetCreatingFolder(!creatingFolder)}
-          title="Crear nueva carpeta (Ctrl+Shift+N)"
-          aria-label="Nueva carpeta"
+          aria-label={t.newFolder}
         >
           <FolderPlus size={16} />
         </button>
@@ -108,7 +106,7 @@ export function Sidebar({
 
       <div className="sidebar-section">
         <div className="section-header">
-          <span className="section-label">Espacio</span>
+          <span className="section-label">{t.space}</span>
         </div>
 
         <button
@@ -117,7 +115,7 @@ export function Sidebar({
           onClick={() => onSelectView({ type: "all" })}
         >
           <Layers size={16} />
-          <span className="nav-item-label">Todas las notas</span>
+          <span className="nav-item-label">{t.allNotes}</span>
           <span className="count-pill">{notes.length}</span>
         </button>
 
@@ -128,23 +126,21 @@ export function Sidebar({
             activeDropTarget === "root" ? "drop-target" : ""
           }`}
           onClick={() => onSelectView({ type: "root" })}
-          title="Notas fuera de carpetas. Arrastra aquí una nota para sacarla de su carpeta."
         >
           <FileText size={16} />
-          <span className="nav-item-label">Sin carpeta</span>
+          <span className="nav-item-label">{t.noFolder}</span>
           <span className="count-pill">{rootCount}</span>
         </button>
       </div>
 
       <div className="sidebar-section-grow">
         <div className="section-header">
-          <span className="section-label">Carpetas</span>
+          <span className="section-label">{t.folders}</span>
           <button
             type="button"
             className="mini-action-btn"
             onClick={() => onSetCreatingFolder(true)}
-            title="Añadir carpeta"
-            aria-label="Añadir carpeta"
+            aria-label={t.addFolder}
           >
             <Plus size={14} />
           </button>
@@ -155,7 +151,7 @@ export function Sidebar({
             <input
               type="text"
               className="inline-input"
-              placeholder="Nombre de la carpeta..."
+              placeholder={t.folderNamePlaceholder}
               value={newFolderName}
               onChange={(e) => setNewFolderName(e.target.value)}
               autoFocus
@@ -186,10 +182,10 @@ export function Sidebar({
                 className="btn-tiny"
                 onClick={() => onSetCreatingFolder(false)}
               >
-                Cancelar
+                {t.cancel}
               </button>
               <button type="submit" className="btn-tiny primary">
-                Crear
+                {t.create}
               </button>
             </div>
           </form>
@@ -198,7 +194,7 @@ export function Sidebar({
         <div className="nav-list">
           {folders.length === 0 ? (
             <div className="sidebar-hint" style={{ marginTop: 4 }}>
-              Aún no hay carpetas. Crea una con el botón + para agrupar tus notas.
+              {t.noFoldersHint}
             </div>
           ) : (
             folders.map((folder) => {
@@ -244,14 +240,14 @@ export function Sidebar({
                         className="btn-tiny"
                         onClick={() => setEditingFolderId(null)}
                       >
-                        Cancelar
+                        {t.cancel}
                       </button>
                       <button
                         type="button"
                         className="btn-tiny primary"
                         onClick={() => handleConfirmRename(folder.id)}
                       >
-                        Guardar
+                        {t.save}
                       </button>
                     </div>
                   </div>
@@ -294,8 +290,7 @@ export function Sidebar({
                       type="button"
                       className="mini-action-btn"
                       onClick={() => onCreateNote(folder.id)}
-                      title={`Nueva nota dentro de "${folder.name}"`}
-                      aria-label={`Nueva nota en ${folder.name}`}
+                      aria-label={t.newNoteInFolder(folder.name)}
                     >
                       <Plus size={13} />
                     </button>
@@ -303,8 +298,7 @@ export function Sidebar({
                       type="button"
                       className="mini-action-btn"
                       onClick={() => handleStartRename(folder)}
-                      title="Renombrar carpeta"
-                      aria-label={`Renombrar ${folder.name}`}
+                      aria-label={t.renameFolder}
                     >
                       <Pencil size={12} />
                     </button>
@@ -312,8 +306,7 @@ export function Sidebar({
                       type="button"
                       className="mini-action-btn danger"
                       onClick={() => onDeleteFolder(folder.id)}
-                      title="Eliminar carpeta (las notas pasan a Sin carpeta)"
-                      aria-label={`Eliminar ${folder.name}`}
+                      aria-label={t.deleteFolder}
                     >
                       <Trash2 size={12} />
                     </button>
@@ -325,10 +318,7 @@ export function Sidebar({
         </div>
       </div>
 
-      <div className="sidebar-hint">
-        Arrastra una nota a una carpeta para moverla, o a «Sin carpeta» para
-        sacarla.
-      </div>
+      <div className="sidebar-hint">{t.dragHint}</div>
     </aside>
   );
 }

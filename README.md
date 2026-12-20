@@ -35,6 +35,7 @@
   - Auto-saved locally as atomic JSON in your Windows `AppData` directory (100% offline, no account required).
   - Pin important notes, real-time search (`Ctrl+K`), live word/character counter, and keyboard shortcuts (`Ctrl+N` new note, `Ctrl+Shift+N` new folder).
 - **Lightweight Native Footprint**: Built with **Tauri v2** + **Rust** + **React 19** + **TypeScript**.
+- **Bilingual UI (`ES` / `EN`)**: Switch instantly between Spanish and English from the top bar (saved automatically).
 
 ### Screenshots
 
@@ -84,6 +85,7 @@ npm run tauri build
   - Guardado automático local en disco con escritura atómica (`AppData`, 100% offline y privado).
   - Fijado de notas, búsqueda instantánea (`Ctrl+K`), contador de palabras y caracteres, y atajos (`Ctrl+N` nueva nota, `Ctrl+Shift+N` nueva carpeta).
 - **Ligero y nativo**: desarrollado con **Tauri v2** + **Rust** + **React 19** + **TypeScript**.
+- **Interfaz bilingüe (`ES` / `EN`)**: cambia al instante entre español e inglés desde la barra superior (se guarda automáticamente).
 
 ### Descarga e instalación
 

@@ -1,4 +1,5 @@
 export type ThemeMode = "dark" | "light";
+export type Language = "es" | "en";
 
 export interface Folder {
   id: string;
@@ -22,6 +23,7 @@ export interface WorkspaceData {
   folders: Folder[];
   notes: Note[];
   theme: ThemeMode;
+  language: Language;
 }
 
 export type ViewFilter =

@@ -17,12 +17,14 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import type { Translations } from "../i18n";
 import type { Folder, Note, ViewFilter } from "../types";
 
 interface NoteListProps {
   notes: Note[];
   folders: Folder[];
   view: ViewFilter;
+  t: Translations;
   selectedNoteId: string | null;
   searchQuery: string;
   draggingNoteId: string | null;
@@ -42,14 +44,14 @@ interface MenuPosition {
   left: number;
 }
 
-function formatRelativeTime(timestamp: number): string {
+function formatRelativeTime(timestamp: number, t: Translations): string {
   const diff = Date.now() - timestamp;
   const mins = Math.floor(diff / 60_000);
-  if (mins < 1) return "Ahora";
-  if (mins < 60) return `Hace ${mins}m`;
+  if (mins < 1) return t.timeNow;
+  if (mins < 60) return t.timeMinutesAgo(mins);
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return `Hace ${hours}h`;
-  return new Intl.DateTimeFormat("es-ES", {
+  if (hours < 24) return t.timeHoursAgo(hours);
+  return new Intl.DateTimeFormat(t.locale, {
     day: "2-digit",
     month: "short",
   }).format(new Date(timestamp));
@@ -59,6 +61,7 @@ export function NoteList({
   notes,
   folders,
   view,
+  t,
   selectedNoteId,
   searchQuery,
   draggingNoteId,
@@ -143,10 +146,10 @@ export function NoteList({
 
   const heading =
     view.type === "all"
-      ? "Todas las notas"
+      ? t.allNotes
       : view.type === "root"
-      ? "Sin carpeta"
-      : activeFolder?.name ?? "Carpeta";
+      ? t.noFolder
+      : activeFolder?.name ?? t.folderFallback;
 
   const createTargetFolderId = view.type === "folder" ? view.folderId : null;
 
@@ -163,9 +166,10 @@ export function NoteList({
         <div className="note-list-title-wrap">
           <h2 className="note-list-title">{heading}</h2>
           <div className="note-list-subtitle">
-            {notes.length} {notes.length === 1 ? "NOTA" : "NOTAS"}
-            {view.type === "folder" ? " · EN CARPETA" : ""}
-            {view.type === "root" ? " · FUERA DE CARPETAS" : ""}
+            {notes.length}{" "}
+            {notes.length === 1 ? t.noteSingular : t.notePlural}
+            {view.type === "folder" ? t.inFolderBadge : ""}
+            {view.type === "root" ? t.outsideFoldersBadge : ""}
           </div>
         </div>
 
@@ -173,12 +177,7 @@ export function NoteList({
           type="button"
           className="btn-glass-circle"
           onClick={() => onCreateNote(createTargetFolderId)}
-          title={
-            createTargetFolderId
-              ? `Crear nota dentro de "${heading}"`
-              : "Crear nota fuera de carpetas"
-          }
-          aria-label="Nueva nota en esta vista"
+          aria-label={t.newNote}
         >
           <FilePlus2 size={16} />
         </button>
@@ -190,7 +189,7 @@ export function NoteList({
           ref={searchInputRef}
           type="text"
           className="search-input"
-          placeholder="Buscar notas... (Ctrl+K)"
+          placeholder={t.searchPlaceholder}
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
         />
@@ -199,7 +198,7 @@ export function NoteList({
             type="button"
             className="search-clear"
             onClick={() => onSearchChange("")}
-            aria-label="Limpiar búsqueda"
+            aria-label={t.clearSearch}
           >
             <X size={13} />
           </button>
@@ -217,13 +216,13 @@ export function NoteList({
             <div className="empty-icon-ring">
               <FilePlus2 size={22} />
             </div>
-            <h3>Sin notas aquí</h3>
+            <h3>{t.emptyNotesTitle}</h3>
             <p>
               {searchQuery
-                ? "No se encontraron notas que coincidan con tu búsqueda."
+                ? t.emptySearchDesc
                 : view.type === "folder"
-                ? "Crea una nota nueva dentro de esta carpeta o arrastra una existente aquí."
-                : "Crea una nota rápida fuera de carpetas o agrúpalas en carpetas cuando quieras."}
+                ? t.emptyFolderDesc
+                : t.emptyRootDesc}
             </p>
             {!searchQuery && (
               <button
@@ -231,7 +230,7 @@ export function NoteList({
                 className="btn-tiny primary"
                 onClick={() => onCreateNote(createTargetFolderId)}
               >
-                Crear nota
+                {t.createNoteBtn}
               </button>
             )}
           </div>
@@ -251,11 +250,9 @@ export function NoteList({
               >
                 <div className="note-card-top">
                   <div className="note-card-title-row">
-                    {note.pinned && (
-                      <span className="pin-dot" title="Nota fijada" />
-                    )}
+                    {note.pinned && <span className="pin-dot" />}
                     <span className="note-card-title">
-                      {note.title.trim() || "Nota sin título"}
+                      {note.title.trim() || t.untitledNote}
                     </span>
                   </div>
 
@@ -264,15 +261,14 @@ export function NoteList({
                     data-note-menu-trigger="true"
                     className="mini-action-btn"
                     onClick={(e) => handleToggleMenu(e, note.id)}
-                    title="Opciones de nota"
-                    aria-label="Opciones de nota"
+                    aria-label={t.noteOptions}
                   >
                     <MoreHorizontal size={15} />
                   </button>
                 </div>
 
                 <div className="note-card-preview">
-                  {note.content.trim() || "Sin contenido aún..."}
+                  {note.content.trim() || t.noContentYet}
                 </div>
 
                 <div className="note-card-footer">
@@ -290,11 +286,11 @@ export function NoteList({
                         <span>{folder.name}</span>
                       </>
                     ) : (
-                      <span>Sin carpeta</span>
+                      <span>{t.noFolder}</span>
                     )}
                   </span>
                   <span className="note-time">
-                    {formatRelativeTime(note.updatedAt)}
+                    {formatRelativeTime(note.updatedAt, t)}
                   </span>
                 </div>
               </article>
@@ -321,11 +317,11 @@ export function NoteList({
               }}
             >
               <Pin size={14} />
-              <span>{menuNote.pinned ? "Desfijar nota" : "Fijar nota"}</span>
+              <span>{menuNote.pinned ? t.unpinNote : t.pinNote}</span>
             </button>
 
             <div className="popover-divider" />
-            <div className="popover-heading">Mover nota</div>
+            <div className="popover-heading">{t.moveNoteHeading}</div>
 
             {menuNote.folderId !== null && (
               <button
@@ -337,7 +333,7 @@ export function NoteList({
                 }}
               >
                 <FolderOutput size={14} />
-                <span>Sacar de carpeta</span>
+                <span>{t.removeFromFolder}</span>
               </button>
             )}
 
@@ -367,7 +363,7 @@ export function NoteList({
                 className="popover-heading"
                 style={{ textTransform: "none", letterSpacing: 0 }}
               >
-                Crea una carpeta para mover notas
+                {t.createFolderToMove}
               </div>
             )}
 
@@ -382,7 +378,7 @@ export function NoteList({
               }}
             >
               <Trash2 size={14} />
-              <span>Eliminar nota</span>
+              <span>{t.deleteNote}</span>
             </button>
           </div>,
           document.body

@@ -5,12 +5,9 @@ import { TitleBar } from "./components/TitleBar";
 import { Sidebar } from "./components/Sidebar";
 import { NoteList } from "./components/NoteList";
 import { NoteEditor } from "./components/NoteEditor";
-import {
-  isTauriRuntime,
-  loadWorkspace,
-  saveWorkspace,
-} from "./storage";
-import type { Folder, Note, ThemeMode, ViewFilter } from "./types";
+import { translations } from "./i18n";
+import { isTauriRuntime, loadWorkspace, saveWorkspace } from "./storage";
+import type { Folder, Language, Note, ThemeMode, ViewFilter } from "./types";
 
 interface DragState {
   noteId: string;
@@ -44,6 +41,7 @@ export function App() {
   const [folders, setFolders] = useState<Folder[]>([]);
   const [notes, setNotes] = useState<Note[]>([]);
   const [theme, setTheme] = useState<ThemeMode>("dark");
+  const [language, setLanguage] = useState<Language>("es");
   const [hydrated, setHydrated] = useState(false);
 
   const [view, setView] = useState<ViewFilter>({ type: "all" });
@@ -59,6 +57,8 @@ export function App() {
   const moveNoteRef = useRef<
     (noteId: string, targetFolderId: string | null) => void
   >(() => {});
+
+  const t = translations[language];
 
   const showToast = useCallback((message: string) => {
     setToast(message);
@@ -78,6 +78,7 @@ export function App() {
       setFolders(data.folders);
       setNotes(data.notes);
       setTheme(data.theme);
+      setLanguage(data.language);
       setSelectedNoteId(data.notes[0]?.id ?? null);
       setHydrated(true);
     });
@@ -86,14 +87,15 @@ export function App() {
     };
   }, []);
 
-  // Apply theme to document (glass transparency stays persistent in OS Acrylic)
+  // Apply theme & language attributes to document
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
+    document.documentElement.setAttribute("lang", language);
     document.documentElement.setAttribute(
       "data-runtime",
       isTauriRuntime() ? "tauri" : "web"
     );
-  }, [theme]);
+  }, [theme, language]);
 
   // Toggle grabbing cursor class while dragging
   useEffect(() => {
@@ -112,12 +114,12 @@ export function App() {
     if (!hydrated) return;
     setIsSaving(true);
     const timer = window.setTimeout(() => {
-      saveWorkspace({ folders, notes, theme })
+      saveWorkspace({ folders, notes, theme, language })
         .catch((err) => console.error("Error guardando workspace:", err))
         .finally(() => setIsSaving(false));
     }, 220);
     return () => window.clearTimeout(timer);
-  }, [folders, notes, theme, hydrated]);
+  }, [folders, notes, theme, language, hydrated]);
 
   // Filtered and sorted notes for the active view
   const visibleNotes = useMemo(() => {
@@ -196,9 +198,9 @@ export function App() {
         }
         return remaining;
       });
-      showToast("Nota eliminada");
+      showToast(t.toastNoteDeleted);
     },
-    [selectedNoteId, showToast]
+    [selectedNoteId, showToast, t.toastNoteDeleted]
   );
 
   const handleMoveNoteToFolder = useCallback(
@@ -215,13 +217,13 @@ export function App() {
       );
 
       if (targetFolderId === null) {
-        showToast("Nota sacada a «Sin carpeta»");
+        showToast(t.toastMovedToRoot);
       } else {
         const folder = folders.find((f) => f.id === targetFolderId);
-        showToast(`Nota movida a «${folder?.name ?? "carpeta"}»`);
+        showToast(t.toastMovedToFolder(folder?.name ?? t.folderFallback));
       }
     },
-    [folders, notes, showToast]
+    [folders, notes, showToast, t]
   );
 
   moveNoteRef.current = handleMoveNoteToFolder;
@@ -231,7 +233,7 @@ export function App() {
     (note: Note, startX: number, startY: number) => {
       let activeDrag = false;
       let latestTarget: string | "root" | null = null;
-      const noteTitle = note.title.trim() || "Nota sin título";
+      const noteTitle = note.title.trim() || t.untitledNote;
 
       const handlePointerMove = (e: PointerEvent) => {
         const dx = e.clientX - startX;
@@ -276,7 +278,7 @@ export function App() {
       window.addEventListener("pointerup", handlePointerUp);
       window.addEventListener("pointercancel", handlePointerCancel);
     },
-    []
+    [t.untitledNote]
   );
 
   const handleCreateFolder = useCallback(
@@ -291,9 +293,9 @@ export function App() {
       };
       setFolders((prev) => [...prev, folder]);
       setView({ type: "folder", folderId: folder.id });
-      showToast(`Carpeta «${name}» creada`);
+      showToast(t.toastFolderCreated(name));
     },
-    [showToast]
+    [showToast, t]
   );
 
   const handleUpdateFolder = useCallback(
@@ -303,9 +305,9 @@ export function App() {
           f.id === folderId ? { ...f, name, color, updatedAt: Date.now() } : f
         )
       );
-      showToast("Carpeta actualizada");
+      showToast(t.toastFolderUpdated);
     },
-    [showToast]
+    [showToast, t.toastFolderUpdated]
   );
 
   const handleDeleteFolder = useCallback(
@@ -322,11 +324,9 @@ export function App() {
       if (view.type === "folder" && view.folderId === folderId) {
         setView({ type: "root" });
       }
-      showToast(
-        `Carpeta «${folder?.name ?? ""}» eliminada · notas movidas a Sin carpeta`
-      );
+      showToast(t.toastFolderDeleted(folder?.name ?? ""));
     },
-    [folders, view, showToast]
+    [folders, view, showToast, t]
   );
 
   // Keyboard shortcuts
@@ -353,16 +353,21 @@ export function App() {
 
   const dragTargetLabel = useMemo(() => {
     if (!dragState?.target) return null;
-    if (dragState.target === "root") return "Sin carpeta";
+    if (dragState.target === "root") return t.noFolder;
     return folders.find((f) => f.id === dragState.target)?.name ?? null;
-  }, [dragState, folders]);
+  }, [dragState, folders, t.noFolder]);
 
   return (
     <div className="app-shell">
       <TitleBar
         theme={theme}
+        language={language}
+        t={t}
         onToggleTheme={() =>
           setTheme((prev) => (prev === "dark" ? "light" : "dark"))
+        }
+        onToggleLanguage={() =>
+          setLanguage((prev) => (prev === "es" ? "en" : "es"))
         }
         totalNotes={notes.length}
         totalFolders={folders.length}
@@ -373,6 +378,7 @@ export function App() {
           folders={folders}
           notes={notes}
           view={view}
+          t={t}
           activeDropTarget={dragState?.target ?? null}
           creatingFolder={creatingFolder}
           onSetCreatingFolder={setCreatingFolder}
@@ -387,6 +393,7 @@ export function App() {
           notes={visibleNotes}
           folders={folders}
           view={view}
+          t={t}
           selectedNoteId={selectedNoteId}
           searchQuery={searchQuery}
           draggingNoteId={dragState?.noteId ?? null}
@@ -403,6 +410,7 @@ export function App() {
         <NoteEditor
           note={selectedNote}
           folders={folders}
+          t={t}
           isSaving={isSaving}
           onUpdateNote={handleUpdateNote}
           onMoveNoteToFolder={handleMoveNoteToFolder}

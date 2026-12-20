@@ -33,10 +33,16 @@ pub struct WorkspaceData {
     pub notes: Vec<Note>,
     #[serde(default = "default_theme")]
     pub theme: String,
+    #[serde(default = "default_language")]
+    pub language: String,
 }
 
 fn default_theme() -> String {
     "dark".to_string()
+}
+
+fn default_language() -> String {
+    "es".to_string()
 }
 
 fn get_store_path(app: &AppHandle) -> Result<PathBuf, String> {
