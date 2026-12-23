@@ -1,7 +1,10 @@
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::PathBuf;
-use tauri::window::{Color, Effect, EffectsBuilder};
+#[cfg(any(target_os = "windows", target_os = "linux"))]
+use tauri::window::Color;
+#[cfg(target_os = "windows")]
+use tauri::window::{Effect, EffectsBuilder};
 use tauri::{AppHandle, Manager, WebviewWindow};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -97,14 +100,28 @@ fn init_glass_effect(window: &WebviewWindow) {
     let _ = window.set_effects(effects);
 }
 
-#[cfg(not(target_os = "windows"))]
+#[cfg(target_os = "linux")]
+fn init_glass_effect(window: &WebviewWindow) {
+    // Initialize the GTK3/WebKitGTK surface with a fully transparent alpha
+    // background to avoid an opaque white flash on startup. On KDE Plasma 6
+    // Wayland, behind-window blur is applied by KWin over this surface
+    // (see packaging/linux/com.explorer50.notes.kwinrule).
+    let _ = window.set_background_color(Some(Color(0, 0, 0, 0)));
+}
+
+#[cfg(not(any(target_os = "windows", target_os = "linux")))]
 fn init_glass_effect(_window: &WebviewWindow) {}
+
+#[tauri::command]
+fn get_platform() -> &'static str {
+    std::env::consts::OS
+}
 
 #[tauri::command]
 fn set_glass_theme(_window: WebviewWindow, _theme: String) {
     // Kept as a no-op: calling set_theme/set_effects repeatedly on Windows 11
     // causes DWM to reset the Acrylic backdrop to an opaque fallback color.
-    // Dark/Light glass tinting is handled smoothly in CSS over the persistent Acrylic layer.
+    // Dark/Light glass tinting is handled smoothly in CSS over the native glass surface.
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -120,8 +137,67 @@ pub fn run() {
             load_workspace,
             save_workspace,
             get_storage_path,
+            get_platform,
             set_glass_theme
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn platform_identifier_is_non_empty() {
+        let platform = get_platform();
+        assert!(!platform.is_empty());
+        assert_eq!(platform, std::env::consts::OS);
+    }
+
+    #[test]
+    fn workspace_data_defaults_theme_and_language() {
+        let raw = r#"{"folders":[],"notes":[]}"#;
+        let parsed: WorkspaceData =
+            serde_json::from_str(raw).expect("workspace json should deserialize");
+        assert_eq!(parsed.theme, "dark");
+        assert_eq!(parsed.language, "es");
+        assert!(parsed.folders.is_empty());
+        assert!(parsed.notes.is_empty());
+    }
+
+    #[test]
+    fn workspace_data_roundtrip_preserves_fields() {
+        let data = WorkspaceData {
+            folders: vec![Folder {
+                id: "folder-1".to_string(),
+                name: "Linux".to_string(),
+                color: Some("#D71921".to_string()),
+                created_at: 100,
+                updated_at: 200,
+            }],
+            notes: vec![Note {
+                id: "note-1".to_string(),
+                title: "Plasma 6".to_string(),
+                content: "Frosted glass on Wayland".to_string(),
+                folder_id: Some("folder-1".to_string()),
+                pinned: true,
+                created_at: 100,
+                updated_at: 250,
+            }],
+            theme: "light".to_string(),
+            language: "en".to_string(),
+        };
+
+        let json = serde_json::to_string(&data).expect("workspace should serialize");
+        let restored: WorkspaceData =
+            serde_json::from_str(&json).expect("workspace should deserialize");
+
+        assert_eq!(restored.theme, "light");
+        assert_eq!(restored.language, "en");
+        assert_eq!(restored.folders.len(), 1);
+        assert_eq!(restored.notes.len(), 1);
+        assert_eq!(restored.notes[0].folder_id.as_deref(), Some("folder-1"));
+        assert!(restored.notes[0].pinned);
+    }
 }

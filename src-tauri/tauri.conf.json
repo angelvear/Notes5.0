@@ -33,12 +33,25 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "category": "Office",
+    "shortDescription": "Nothing OS 5.0-inspired frosted glass notepad",
+    "longDescription": "Lightweight, offline-first frosted glass notepad inspired by Nothing OS 5.0 with folders, custom color tags, drag-and-drop organization, and bilingual UI.",
     "icon": [
       "icons/32x32.png",
+      "icons/64x64.png",
       "icons/128x128.png",
       "icons/128x128@2x.png",
+      "icons/icon.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ]
+    ],
+    "linux": {
+      "deb": {
+        "section": "editors"
+      },
+      "appimage": {
+        "bundleMediaFramework": false
+      }
+    }
   }
 }

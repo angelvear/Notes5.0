@@ -1,0 +1,27 @@
+# KDE Plasma 6 (Wayland) Window Rule for Notes 5.0
+#
+# How to import:
+#   1. Open System Settings -> Window Management -> Window Rules
+#   2. Click "Import..." and select this file
+#   3. Click "Apply"
+#
+# Ensure KWin's Blur effect is enabled:
+#   System Settings -> Window Management -> Desktop Effects -> Blur
+#
+# Optional (stronger Acrylic-style behind-window blur on Wayland):
+#   If you use a Plasma 6 force-blur effect plugin (e.g. Better Blur DX /
+#   kwin-effects-forceblur), add `com.explorer50.notes` and `nothing-notes`
+#   to its enabled window classes list.
+
+[Notes 5.0 - Plasma 6 Wayland Glass]
+Description=Notes 5.0 - Plasma 6 Wayland Glass
+noborder=true
+noborderrule=2
+opacityactive=96
+opacityactiverule=3
+opacityinactive=92
+opacityinactiverule=3
+types=1
+wmclass=com\.explorer50\.notes|nothing-notes
+wmclasscomplete=false
+wmclassmatch=3
