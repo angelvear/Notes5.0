@@ -6,7 +6,13 @@ import { Sidebar } from "./components/Sidebar";
 import { NoteList } from "./components/NoteList";
 import { NoteEditor } from "./components/NoteEditor";
 import { translations } from "./i18n";
-import { isTauriRuntime, loadWorkspace, saveWorkspace } from "./storage";
+import {
+  detectPlatform,
+  detectPlatformSync,
+  isTauriRuntime,
+  loadWorkspace,
+  saveWorkspace,
+} from "./storage";
 import type { Folder, Language, Note, ThemeMode, ViewFilter } from "./types";
 
 interface DragState {
@@ -87,7 +93,7 @@ export function App() {
     };
   }, []);
 
-  // Apply theme & language attributes to document
+  // Apply theme, language & runtime/platform attributes to document
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     document.documentElement.setAttribute("lang", language);
@@ -96,6 +102,20 @@ export function App() {
       isTauriRuntime() ? "tauri" : "web"
     );
   }, [theme, language]);
+
+  // Detect host OS so platform-specific glass tuning applies cleanly (e.g. Linux Wayland)
+  useEffect(() => {
+    let active = true;
+    document.documentElement.setAttribute("data-platform", detectPlatformSync());
+    detectPlatform().then((platform) => {
+      if (active) {
+        document.documentElement.setAttribute("data-platform", platform);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Toggle grabbing cursor class while dragging
   useEffect(() => {

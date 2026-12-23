@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.explorer50.notes</id>
+  <launchable type="desktop-id">com.explorer50.notes.desktop</launchable>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+
+  <name>Notes 5.0</name>
+  <summary>Nothing OS 5.0-inspired frosted glass notepad</summary>
+  <summary xml:lang="es">Bloc de notas con cristal esmerilado inspirado en Nothing OS 5.0</summary>
+
+  <developer id="com.explorer50">
+    <name>Explorer5.0</name>
+  </developer>
+
+  <description>
+    <p>
+      Notes 5.0 is a lightweight, fast, offline-first desktop notepad inspired by
+      the visual language of Nothing OS 5.0. Built with Tauri v2, Rust, and React,
+      it pairs translucent frosted-glass surfaces and dot-matrix accents with
+      effortless folder and note organization.
+    </p>
+    <ul>
+      <li>Translucent frosted-glass UI with Dark Glass and Light Glass themes</li>
+      <li>Organize notes in color-tagged folders or keep loose root notes</li>
+      <li>Smooth drag-and-drop note organization and quick folder menus</li>
+      <li>100% local atomic JSON storage with instant search and keyboard shortcuts</li>
+      <li>Bilingual interface (English and Spanish)</li>
+    </ul>
+  </description>
+
+  <url type="homepage">https://github.com/angelvear/Notes5.0</url>
+  <url type="bugtracker">https://github.com/angelvear/Notes5.0/issues</url>
+  <url type="vcs-browser">https://github.com/angelvear/Notes5.0</url>
+
+  <screenshots>
+    <screenshot type="default">
+      <caption>Notes 5.0 in Dark Glass mode</caption>
+      <image>https://raw.githubusercontent.com/angelvear/Notes5.0/main/docs/screenshots/dark-glass.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Notes 5.0 in Light Glass mode</caption>
+      <image>https://raw.githubusercontent.com/angelvear/Notes5.0/main/docs/screenshots/light-glass.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Organizing notes and folders with custom color tags</caption>
+      <image>https://raw.githubusercontent.com/angelvear/Notes5.0/main/docs/screenshots/folders-editor.png</image>
+    </screenshot>
+  </screenshots>
+
+  <categories>
+    <category>Office</category>
+    <category>Utility</category>
+  </categories>
+
+  <recommends>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <display_length compare="ge">820</display_length>
+  </recommends>
+
+  <content_rating type="oars-1.1" />
+
+  <releases>
+    <release version="0.1.1" date="2026-12-23">
+      <description>
+        <p>Added native Linux (Wayland / KDE Plasma 6 &amp; Flatpak) support alongside the bilingual Spanish/English UI switcher.</p>
+      </description>
+    </release>
+  </releases>
+</component>

@@ -30,10 +30,20 @@ export function TitleBar({
   useEffect(() => {
     if (!inTauri) return;
     const win = getCurrentWindow();
-    win.isMaximized().then(setIsMaximized).catch(() => {});
-    const unlistenPromise = win.onResized(() => {
-      win.isMaximized().then(setIsMaximized).catch(() => {});
-    });
+    const syncMaximized = () => {
+      win
+        .isMaximized()
+        .then((maximized) => {
+          setIsMaximized(maximized);
+          document.documentElement.setAttribute(
+            "data-maximized",
+            maximized ? "true" : "false"
+          );
+        })
+        .catch(() => {});
+    };
+    syncMaximized();
+    const unlistenPromise = win.onResized(syncMaximized);
     return () => {
       unlistenPromise.then((unlisten) => unlisten()).catch(() => {});
     };

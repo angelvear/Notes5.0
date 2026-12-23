@@ -1,0 +1,56 @@
+# Flatpak manifest for Notes 5.0 (Tauri v2 / GTK3 / WebKitGTK 4.1)
+# Recommended for Fedora Atomic (Kinoite / Silverblue) and KDE Plasma 6 Wayland.
+#
+# NVIDIA + Wayland WebKitGTK DMABUF note:
+#   Some proprietary NVIDIA driver + Wayland configurations hit WebKitGTK 4.1
+#   DMA-BUF framebuffer errors (blank window or Wayland protocol Error 71).
+#   AMD and Intel GPUs work best with DMABUF enabled (default).
+#   NVIDIA users who hit rendering glitches can either run:
+#     flatpak override --user --env=WEBKIT_DISABLE_DMABUF_RENDERER=1 com.explorer50.notes
+#   or uncomment the `--env=WEBKIT_DISABLE_DMABUF_RENDERER=1` line in finish-args below.
+
+id: com.explorer50.notes
+runtime: org.gnome.Platform
+runtime-version: '47'
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+  - org.freedesktop.Sdk.Extension.node22
+command: nothing-notes
+
+finish-args:
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  - --device=dri
+  - --filesystem=xdg-config/gtk-3.0:ro
+  # Uncomment on NVIDIA + Wayland if WebKitGTK DMABUF causes blank windows:
+  # - --env=WEBKIT_DISABLE_DMABUF_RENDERER=1
+
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin:/usr/lib/sdk/node22/bin
+  env:
+    CARGO_HOME: /run/build/nothing-notes/cargo
+
+modules:
+  - name: nothing-notes
+    buildsystem: simple
+    build-commands:
+      - npm ci
+      - npm run build
+      - cargo build --manifest-path src-tauri/Cargo.toml --release
+      - install -Dm755 src-tauri/target/release/nothing-notes /app/bin/nothing-notes
+      - install -Dm644 packaging/flatpak/com.explorer50.notes.desktop /app/share/applications/com.explorer50.notes.desktop
+      - install -Dm644 packaging/flatpak/com.explorer50.notes.metainfo.xml /app/share/metainfo/com.explorer50.notes.metainfo.xml
+      - install -Dm644 src-tauri/icons/32x32.png /app/share/icons/hicolor/32x32/apps/com.explorer50.notes.png
+      - install -Dm644 src-tauri/icons/64x64.png /app/share/icons/hicolor/64x64/apps/com.explorer50.notes.png
+      - install -Dm644 src-tauri/icons/128x128.png /app/share/icons/hicolor/128x128/apps/com.explorer50.notes.png
+      - install -Dm644 src-tauri/icons/128x128@2x.png /app/share/icons/hicolor/256x256/apps/com.explorer50.notes.png
+      - install -Dm644 src-tauri/icons/icon.png /app/share/icons/hicolor/512x512/apps/com.explorer50.notes.png
+      - install -Dm644 src-tauri/app-icon.svg /app/share/icons/hicolor/scalable/apps/com.explorer50.notes.svg
+    sources:
+      # Local checkout source for developer builds.
+      # For offline / Flathub builds, switch to a tagged git/archive source and
+      # include generated cargo-sources.json and node-sources.json manifests.
+      - type: dir
+        path: ../..

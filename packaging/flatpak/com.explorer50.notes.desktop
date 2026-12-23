@@ -1,0 +1,14 @@
+[Desktop Entry]
+Name=Notes 5.0
+GenericName=Frosted Glass Notepad
+GenericName[es]=Bloc de notas con cristal esmerilado
+Comment=Nothing OS 5.0-inspired frosted glass notepad
+Comment[es]=Bloc de notas con cristal esmerilado inspirado en Nothing OS 5.0
+Exec=nothing-notes
+Icon=com.explorer50.notes
+Terminal=false
+Type=Application
+Categories=Office;Utility;TextEditor;
+Keywords=notes;notepad;writing;folders;nothing;glass;
+StartupNotify=true
+StartupWMClass=nothing-notes

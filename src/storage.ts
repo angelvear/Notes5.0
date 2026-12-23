@@ -105,3 +105,24 @@ export async function applyWindowGlassTheme(
     console.error("Error aplicando efecto glass de ventana:", err);
   }
 }
+
+export function detectPlatformSync(): string {
+  if (typeof navigator === "undefined") return "unknown";
+  const ua = `${navigator.userAgent} ${navigator.platform ?? ""}`.toLowerCase();
+  if (ua.includes("linux") || ua.includes("x11")) return "linux";
+  if (ua.includes("win")) return "windows";
+  if (ua.includes("mac")) return "macos";
+  return "unknown";
+}
+
+export async function detectPlatform(): Promise<string> {
+  if (isTauriRuntime()) {
+    try {
+      const os = await invoke<string>("get_platform");
+      if (os) return os;
+    } catch {
+      // Fall back to user-agent detection if command is unavailable
+    }
+  }
+  return detectPlatformSync();
+}

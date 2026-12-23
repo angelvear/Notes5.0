@@ -1,7 +1,7 @@
 [package]
 name = "nothing-notes"
 version = "0.1.1"
-description = "Nothing OS 5.0 inspired glass notepad for Windows"
+description = "Nothing OS 5.0 inspired frosted glass notepad for Windows and Linux"
 authors = ["Explorer5.0"]
 edition = "2021"
 
